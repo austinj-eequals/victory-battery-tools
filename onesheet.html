@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Victory Energy Battery One-Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #2a5cb8;
+    --green-light: #eef2fb;
+    --green-mid: #1a3a6b;
+    --dark: #1a2535;
+    --gray: #4a5568;
+    --gray-light: #f7f7f7;
+    --border: #e2e2e2;
+    --white: #ffffff;
+    --text: #1a2535;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #e8ede9;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .page {
+    width: 8.5in;
+    min-height: 11in;
+    background: var(--white);
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--dark);
+    padding: 28px 40px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--green), #6b9de8, var(--green));
+  }
+  .header-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  .header-logo span { color: var(--green); }
+  .header-title {
+    text-align: right;
+  }
+  .header-title h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.5px;
+  }
+  .header-title p {
+    font-size: 11px;
+    color: #6b7a99;
+    margin-top: 2px;
+  }
+
+  /* CTA BANNER */
+  .cta-banner {
+    background: linear-gradient(135deg, #2a5cb8, #1a3a6b);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .cta-text { color: #1a2535; font-size: 13px; font-weight: 500; }
+  .cta-text strong { font-size: 15px; font-weight: 700; display: block; }
+  .cta-link {
+    background: #1a2535;
+    color: #2a5cb8;
+    padding: 8px 22px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cta-link::before { content: '⚡'; }
+
+  /* BODY */
+  .body {
+    padding: 24px 40px 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .section {
+    background: var(--gray-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .section.full { grid-column: 1 / -1; }
+  .section.tall { }
+
+  .section-header {
+    background: var(--dark);
+    color: #fff;
+    padding: 8px 16px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-header .icon {
+    font-size: 14px;
+    opacity: 0.85;
+  }
+  .section-body {
+    padding: 14px 16px;
+  }
+
+  /* BATTERY CARDS */
+  .battery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .battery-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .battery-card h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green-mid);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .battery-spec {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    margin-bottom: 5px;
+    color: var(--gray);
+  }
+  .battery-spec strong { color: var(--text); font-weight: 600; }
+  .battery-tiers { margin-top: 8px; }
+  .tier {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-bottom: 5px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .tier-badge {
+    background: var(--green);
+    color: #fff;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-weight: 700;
+    font-size: 10px;
+    white-space: nowrap;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+  .cost-row {
+    background: var(--green-light);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-top: 10px;
+    font-size: 11px;
+    display: flex;
+    gap: 16px;
+  }
+  .cost-item strong { color: var(--green-mid); font-weight: 700; }
+
+  /* LIST ITEMS */
+  ul.doc-list {
+    padding-left: 0;
+    list-style: none;
+  }
+  ul.doc-list li {
+    padding: 3px 0 3px 14px;
+    position: relative;
+    font-size: 11.5px;
+    color: var(--gray);
+    line-height: 1.4;
+    border-bottom: 1px solid var(--border);
+  }
+  ul.doc-list li:last-child { border-bottom: none; }
+  ul.doc-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--green);
+    font-size: 10px;
+    top: 4px;
+  }
+  ul.doc-list li strong { color: var(--text); font-weight: 600; }
+
+  /* LOCATION OPTIONS */
+  .location-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .location-option {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .location-option h4 {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green-mid);
+    margin-bottom: 4px;
+  }
+  .location-option p {
+    font-size: 10.5px;
+    color: var(--gray);
+    line-height: 1.4;
+  }
+
+  /* FAQ */
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .faq-item {
+    background: #fff;
+    border-left: 3px solid var(--green);
+    border-radius: 0 6px 6px 0;
+    padding: 8px 10px;
+  }
+  .faq-item h4 {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+    line-height: 1.3;
+  }
+  .faq-item p {
+    font-size: 10.5px;
+    color: var(--gray);
+    line-height: 1.4;
+  }
+
+  /* RUNTIME TABLE */
+  table.runtime-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  table.runtime-table th {
+    background: var(--dark);
+    color: #fff;
+    padding: 5px 8px;
+    text-align: left;
+    font-weight: 600;
+  }
+  table.runtime-table td {
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--gray);
+  }
+  table.runtime-table tr:nth-child(even) td { background: #fff; }
+  table.runtime-table .cat {
+    font-weight: 700;
+    color: var(--text);
+    background: var(--green-light) !important;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+  }
+
+  /* SAFETY */
+  .safety-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .safety-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .safety-card .s-icon { font-size: 20px; margin-bottom: 4px; }
+  .safety-card h4 { font-size: 11px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .safety-card p { font-size: 10px; color: var(--gray); line-height: 1.4; }
+
+  /* MODES */
+  .modes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .mode-card {
+    background: #fff;
+    border-top: 3px solid var(--green);
+    border-radius: 0 0 7px 7px;
+    padding: 8px 10px;
+  }
+  .mode-card h4 { font-size: 11px; font-weight: 700; color: var(--green-mid); margin-bottom: 4px; }
+  .mode-card p { font-size: 10px; color: var(--gray); line-height: 1.4; }
+
+  /* WARNING BOX */
+  .warning-box {
+    background: #eef2fb;
+    border: 1px solid #4a7fd4;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #1a3a6b;
+    margin-top: 10px;
+  }
+  .warning-box strong { color: #1a3a6b; }
+
+  /* FOOTER */
+  .footer {
+    background: var(--dark);
+    padding: 10px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer p { font-size: 10px; color: #6b7a99; }
+  .footer strong { color: #2a5cb8; }
+
+  @media print {
+    body { background: white; }
+    .page { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">Victory Energy</div>
+    <div class="header-title">
+      <h1>Battery Storage Reference Guide</h1>
+      <p>Sales Resource · For Internal Use</p>
+    </div>
+  </div>
+
+  <!-- CTA BANNER -->
+  <div class="cta-banner">
+    <div class="cta-text">
+      <strong>⚡ Battery Loads Calculator</strong>
+      Use this interactive tool at the point of sale to estimate backup runtime based on the customer's selected loads and battery configuration.
+    </div>
+    <a href="https://eequalsbatterycalculator.netlify.app/" class="cta-link">Open Loads Calculator</a>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- BATTERY SYSTEMS -->
+    <div class="section full">
+      <div class="section-header"><span class="icon">🔋</span> Battery Systems — Sizing Guide</div>
+      <div class="section-body">
+        <div class="battery-grid">
+
+          <!-- Tesla -->
+          <div class="battery-card">
+            <h3>Tesla Powerwall · 13.5 kWh</h3>
+            <div class="battery-tiers">
+              <div class="tier"><span class="tier-badge">1 Battery</span><span>Supports most loads in a typical 200A panel (up to 60A breakers). Near whole-home backup, excluding large motors, central HVAC, or on-demand water heaters.</span></div>
+              <div class="tier"><span class="tier-badge">2 Batteries</span><span>Full panel backup for most homes. Can handle electric water heaters, central AC, and EV chargers depending on total demand.</span></div>
+            </div>
+          </div>
+
+          <!-- SolarEdge -->
+          <div class="battery-card">
+            <h3>SolarEdge Home Battery · 10 kWh</h3>
+            <div class="battery-tiers">
+              <div class="tier"><span class="tier-badge">1 Battery</span><span>~5–8 single-pole 120V circuits, up to 20A. Ideal for essential loads: lights, Wi-Fi, refrigerator, outlets.</span></div>
+              <div class="tier"><span class="tier-badge">2 Batteries</span><span>~16–20 circuits up to 40A. Adds kitchen appliances, dryers, garage doors, some HVAC.</span></div>
+              <div class="tier"><span class="tier-badge">3 Batteries</span><span>Most breakers in a 200A panel up to 60A. Near whole-home backup, excluding large motors or on-demand water heaters.</span></div>
+              <div class="tier"><span class="tier-badge">4 Batteries</span><span>Full panel backup. Handles water heaters, central AC, EV chargers. Requires two SolarEdge inverters.</span></div>
+            </div>
+          </div>
+
+        </div>
+        <div class="warning-box">
+          <strong>⚠️ Large Motor Warning (SolarEdge ≤3 batteries):</strong> Avoid backing up loads with large motors — A/C units, furnace/blower, well pumps over 20A, etc. These have huge startup power demands that will drain the battery too quickly and may cause premature shutdown.
+        </div>
+      </div>
+    </div>
+
+    <!-- BATTERY LOCATION -->
+    <div class="section">
+      <div class="section-header"><span class="icon">📍</span> Battery Location Requirements</div>
+      <div class="section-body">
+        <div class="location-options">
+          <div class="location-option">
+            <h4>✅ Option 1 — Exterior Wall</h4>
+            <p>Preferred. Must be ≥3ft from doors/windows. Non-south facing preferred. South-facing OK with sufficient shade. May require enclosure for temperature compliance.</p>
+          </div>
+          <div class="location-option">
+            <h4>✅ Option 2 — Finished Attached Garage</h4>
+            <p>Most AHJs allow this. Some may require fire ratings. Bollards may be required near driveways per AHJ.</p>
+          </div>
+          <div class="location-option">
+            <h4>⚠️ Option 3 — Detached Structure</h4>
+            <p>Requires trenching. Max cable runs: SolarEdge 164ft, Tesla 150ft (communications wire limit).</p>
+          </div>
+          <div class="location-option">
+            <h4>⚠️ Option 4 — Basement / Utility</h4>
+            <p>Enclosed utility/storage spaces with finished or noncombustible walls. Unfinished wood framing requires ≥5/8" Type X gypsum. Not permitted in sleeping rooms.</p>
+          </div>
+        </div>
+        <ul class="doc-list" style="margin-top:10px;">
+          <li><strong>Working Clearance:</strong> Minimum 3ft in front of and around the battery at all times.</li>
+          <li><strong>Operating Temps:</strong> –20°C to +50°C (–4°F to +122°F). Avoid extreme heat or cold exposure.</li>
+          <li><strong>Heat Detectors:</strong> Required over all batteries. If inside, interconnected smoke detectors on each floor and bedroom required.</li>
+          <li><strong>Bollards:</strong> May be required by AHJ in garages or near driveways to prevent vehicle damage.</li>
+          <li><strong>Never:</strong> South-facing walls in direct sunlight, unprotected exterior in extreme cold — both void manufacturer warranty.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="section">
+      <div class="section-header"><span class="icon">❓</span> Frequently Asked Questions</div>
+      <div class="section-body">
+        <div class="faq-grid">
+          <div class="faq-item">
+            <h4>How long does installation take?</h4>
+            <p>Typically 2–3 days depending on system complexity. The crew will commission the system and simulate an outage before leaving.</p>
+          </div>
+          <div class="faq-item">
+            <h4>What happens during a power outage?</h4>
+            <p>The ATS (Gateway/BUI/IQ Controller) detects the outage and switches to battery within 25ms. If solar is producing, it charges the battery and powers backup loads simultaneously.</p>
+          </div>
+          <div class="faq-item">
+            <h4>Can I go completely off-grid?</h4>
+            <p>No. The battery system does not support full off-grid operation, and utilities require continued grid connection.</p>
+          </div>
+          <div class="faq-item">
+            <h4>How long to recharge the battery?</h4>
+            <p>Varies by solar production, weather, season, and usage. Recharge is driven by excess solar energy generation — not grid power.</p>
+          </div>
+          <div class="faq-item">
+            <h4>What panel issues require upgrades?</h4>
+            <p>Hazardous panels (Federal Pacific Stab-Lok, Zinsco, split-bus, Pushmatic, etc.), under-200A service, or panels in non-compliant locations (bedrooms, bathrooms).</p>
+          </div>
+          <div class="faq-item">
+            <h4>I have a generator — what changes?</h4>
+            <p>Options vary by existing config. Whole-home generators may be repurposed as a fallback after solar/battery. Dedicated backup panels can remain or have loads relocated. Design team reviews each case.</p>
+          </div>
+          <div class="faq-item">
+            <h4>Can I add more batteries later?</h4>
+            <p>Yes, all systems are expandable. Options become more limited as the technology ages — earlier additions preserve more flexibility.</p>
+          </div>
+          <div class="faq-item">
+            <h4>How do I monitor performance?</h4>
+            <p>Each system includes a manufacturer app/web portal showing solar production, battery storage, and energy usage in real time.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPERATING MODES -->
+    <div class="section">
+      <div class="section-header"><span class="icon">⚙️</span> Battery Operating Modes</div>
+      <div class="section-body">
+        <div class="modes-grid">
+          <div class="mode-card">
+            <h4>🔒 Backup Only</h4>
+            <p>Battery stays fully charged for emergencies only. Does not reduce daily electricity costs. Best for customers who primarily want outage protection.</p>
+          </div>
+          <div class="mode-card">
+            <h4>☀️ Self-Consumption</h4>
+            <p>Stores excess solar during the day, discharges at night to minimize grid use. Ideal for maximizing solar utilization and reducing utility bills.</p>
+          </div>
+          <div class="mode-card">
+            <h4>💰 Energy Arbitrage</h4>
+            <p>Charges when grid rates are low, discharges when rates are high. Useful in areas without net metering or with dynamic/peak pricing.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAFETY -->
+    <div class="section">
+      <div class="section-header"><span class="icon">🛡️</span> Battery Safety Features</div>
+      <div class="section-body">
+        <div class="safety-grid">
+          <div class="safety-card">
+            <div class="s-icon">🌡️</div>
+            <h4>Thermal Management</h4>
+            <p>Advanced cooling (liquid or passive) with temperature sensors. Meets UL9540A fire safety standard to prevent thermal runaway.</p>
+          </div>
+          <div class="safety-card">
+            <div class="s-icon">⚡</div>
+            <h4>Overcharge Protection</h4>
+            <p>Built-in BMS monitors charge levels, balances cell voltage, and adjusts charge rates automatically. LFP chemistry (Enphase) adds extra stability.</p>
+          </div>
+          <div class="safety-card">
+            <div class="s-icon">🔌</div>
+            <h4>Short Circuit Protection</h4>
+            <p>Circuit breakers, fuses, arc fault detection, and rapid shutdown. SolarEdge SafeDC auto-reduces voltage to safe levels on fault detection.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+
+  </div><!-- /body -->
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p>Victory Energy · Battery Storage Reference Guide · <strong>For Sales Use Only</strong></p>
+    <p>Runtime estimates are approximate. Actual performance may vary based on load, temperature, and system configuration.</p>
+  </div>
+
+</div><!-- /page -->
+</body>
+</html>

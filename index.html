@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Victory Energy Battery Loads Calculator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #f5f5f0; font-family: 'Segoe UI', sans-serif; color: #1a1a1a; min-height: 100vh; }
+input[type=range] { -webkit-appearance: none; width: 100%; height: 10px; border-radius: 5px; outline: none; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #2a5cb8; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.25); cursor: pointer; }
+input[type=range]:disabled { opacity: 0.4; cursor: not-allowed; }
+select, input[type=number], input[type=text] { background: #fff; border: 1.5px solid #ddd; color: #1a1a1a; border-radius: 8px; outline: none; font-family: inherit; }
+select:focus, input[type=number]:focus, input[type=text]:focus { border-color: #2a5cb8; }
+.no-print {}
+@media print {
+  .no-print { display: none !important; }
+  .only-print { display: block !important; }
+  body { background: white; }
+}
+.only-print { display: none; }
+.ps-header { background: #1a1a1a; color: white; padding: 20px 28px; display: flex; justify-content: space-between; align-items: center; border-radius: 10px 10px 0 0; }
+.ps-gold-bar { height: 5px; background: linear-gradient(90deg, #2a5cb8, #6b9de8, #2a5cb8); margin-bottom: 24px; }
+.ps-result { background: #1a1a1a; color: white; border-radius: 10px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.ps-section-title { font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #888; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+.ps-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 12px; }
+.ps-grid-hdr { font-weight: 700; font-size: 11px; color: #888; text-transform: uppercase; }
+.ps-footer { margin-top: 32px; font-size: 10px; color: #aaa; text-align: center; border-top: 1px solid #eee; padding-top: 12px; }
+.ps-badge { background: #2a5cb8; color: #ffffff; padding: 3px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const { useState, useMemo, useEffect } = React;
+
+// ── Constants ────────────────────────────────────────────────────────────────
+
+const BATTERIES = [
+  { name: "— Select Battery —", wh: null },
+  { name: "Tesla Powerwall", wh: 13500 },
+  { name: "Enphase IQ 5P", wh: 5000 },
+  { name: "Enphase IQ 10C", wh: 10000 },
+  { name: "Franklin WH (aPower 2)", wh: 15000 },
+  { name: "SolarEdge Home Battery 10 kWh", wh: 9700 },
+];
+
+const LENDERS = [
+  { name: "— Select Lender —", reserve: null, isCash: false },
+  { name: "Sunrun", reserve: 0.35, isCash: false },
+  { name: "Lightreach", reserve: 0.20, isCash: false },
+  { name: "Everbright", reserve: 0.20, isCash: false },
+  { name: "Other / Cash", reserve: 0.20, isCash: true },
+];
+
+const BASE_RES = [0.20, 0.35, 0.50, 0.75, 1.00];
+const CASH_RES = [0, 0.10, 0.20, 0.35, 0.50, 0.75, 1.00];
+
+const LOADS = [
+  { name: "Lights - LED (Light Emitting Diode)", w: 60 },
+  { name: "Lights - Incandescent", w: 120 },
+  { name: "Lights - Heavy Duty", w: 480 },
+  { name: "Receptacle - Standard", w: 1800 },
+  { name: "Receptacle - Kitchen", w: 2400 },
+  { name: "A/C 1 Ton", w: 3600 },
+  { name: "A/C 2 Ton", w: 4800 },
+  { name: "A/C 3 Ton", w: 6000 },
+  { name: "A/C 4 Ton", w: 7200 },
+  { name: "A/C 5 Ton", w: 8400 },
+  { name: "Gas Furnace", w: 1800 },
+  { name: "Electric Furnace", w: 3600 },
+  { name: "Heat Pump", w: 7200 },
+  { name: "Washer", w: 2400 },
+  { name: "Electric Dryer", w: 4800 },
+  { name: "Gas Dryer", w: 600 },
+  { name: "Fridge", w: 600 },
+  { name: "Freezer", w: 600 },
+  { name: "Wine Cellar", w: 1200 },
+  { name: "Wine Cooler", w: 600 },
+  { name: "Gas Water Heater", w: 240 },
+  { name: "Electric Water Heater", w: 6000 },
+  { name: "Electric Range", w: 9600 },
+  { name: "Electric Stove", w: 9600 },
+  { name: "Gas Stove", w: 360 },
+  { name: "— Manual Entry —", w: -1 },
+];
+
+const G="#2a5cb8", DK="#1a1a1a", WH="#ffffff", LT="#f5f5f0", BD="#e0e0d8", MU="#888888", RD="#c0392b", GR="#27ae60", AM="#e67e22";
+
+const fmt = (n) => (!n||n===0)?"0":n<0.1?"<0.1":n%1===0?n.toFixed(0):n.toFixed(1);
+const fmtWh = (n) => n>=1000?(n/1000).toFixed(1)+" kWh":Math.round(n)+" Wh";
+const newLoad = (id) => ({ id, li:0, count:1, hours:1, volts:"120", amps:"", label:"" });
+
+// ── ManualEntry ──────────────────────────────────────────────────────────────
+
+function ManualEntry({ load, upd }) {
+  const v = parseFloat(load.volts), a = parseFloat(load.amps);
+  const watts = (v && a) ? v*a : null;
+  const s = { padding:"5px 8px", fontSize:12, background:WH, border:"1.5px solid #ddd", color:DK, borderRadius:8, outline:"none", fontFamily:"inherit" };
+  return (
+    <div style={{ marginTop:8, padding:"10px 12px", background:"#f0f4fc", border:"1px solid #2a5cb855", borderRadius:8 }}>
+      <input type="text" placeholder="Description (optional)" value={load.label} onChange={e=>upd("label",e.target.value)}
+        style={{ ...s, width:"100%", marginBottom:8 }} />
+      <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
+        <select value={load.volts} onChange={e=>upd("volts",e.target.value)} style={{ ...s, cursor:"pointer" }}>
+          <option value="120">120V</option>
+          <option value="240">240V</option>
+        </select>
+        <span style={{ color:MU }}>×</span>
+        <input type="number" min={0} step={0.1} placeholder="Amps" value={load.amps} onChange={e=>upd("amps",e.target.value)} style={{ ...s, width:90 }} />
+        <span style={{ color:MU }}>A</span>
+        {watts && <span style={{ fontWeight:700, background:"#2a5cb822", padding:"3px 8px", borderRadius:6, fontSize:12 }}>= {watts}W</span>}
+      </div>
+    </div>
+  );
+}
+
+// ── PrintSummary ─────────────────────────────────────────────────────────────
+
+function PrintSummary({ data }) {
+  if (!data) return null;
+  const { batName, batCount, lendName, resPct, resWh, chargePct, chargeWh, availWh, totalBatWh, totalLoadWh, runtime, rows, date } = data;
+  const sc = runtime>=8?GR:runtime>=4?G:runtime>=2?AM:RD;
+  return (
+    <div className="only-print" style={{ padding:40, maxWidth:750, margin:"0 auto", fontFamily:"'Segoe UI',sans-serif", color:DK }}>
+      <div className="ps-header">
+        <div>
+          <div style={{ fontSize:26, fontWeight:900 }}>VICTORY ENERGY</div>
+          <div style={{ fontSize:12, color:G, marginTop:2 }}>Battery Backup Load Summary</div>
+        </div>
+        <div style={{ textAlign:"right", fontSize:12, color:MU }}>
+          <div>{date}</div>
+          <div style={{ marginTop:4 }}><span className="ps-badge">{lendName}</span></div>
+        </div>
+      </div>
+      <div className="ps-gold-bar"></div>
+      <div className="ps-result">
+        <div>
+          <div style={{ fontSize:11, color:MU, textTransform:"uppercase", letterSpacing:1, fontWeight:700 }}>Estimated Backup Runtime</div>
+          <div style={{ fontSize:48, fontWeight:900, color:sc, lineHeight:1.1 }}>{fmt(runtime)} hrs</div>
+          <div style={{ fontSize:12, color:MU, marginTop:6 }}>{batCount}× {batName} · {chargePct}% charge · {resPct}% reserve floor</div>
+        </div>
+        <div>
+          {[["Total Capacity",fmtWh(totalBatWh)],["Charge at Outage",fmtWh(chargeWh)+" ("+chargePct+"%)"],["Reserve Floor",fmtWh(resWh)+" ("+resPct+"%)"],["Available",fmtWh(availWh)],["Total Load",fmtWh(totalLoadWh)]].map(([l,v])=>(
+            <div key={l} style={{ display:"flex", gap:16, justifyContent:"space-between", marginBottom:4, fontSize:12 }}>
+              <span style={{color:MU}}>{l}</span><span style={{color:WH,fontWeight:600}}>{v}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <div className="ps-section-title">Backup Loads</div>
+        <div className="ps-grid ps-grid-hdr">
+          <span>Load</span><span style={{textAlign:"center"}}>Count</span><span style={{textAlign:"center"}}>Hrs/Day</span><span style={{textAlign:"right"}}>Daily Wh</span>
+        </div>
+        {rows.map((r,i)=>(
+          <div key={i} className="ps-grid">
+            <span>{r.name}</span><span style={{textAlign:"center"}}>{r.count}</span><span style={{textAlign:"center"}}>{r.hours}</span><span style={{textAlign:"right",fontWeight:600}}>{fmtWh(r.wh)}</span>
+          </div>
+        ))}
+        <div className="ps-grid" style={{ fontWeight:700, borderTop:"2px solid #ddd", marginTop:4 }}>
+          <span>Total</span><span></span><span></span><span style={{textAlign:"right",color:G}}>{fmtWh(totalLoadWh)}</span>
+        </div>
+      </div>
+      <div className="ps-footer">Victory Energy · For sales use only · Runtime estimates are approximate · Actual performance may vary</div>
+    </div>
+  );
+}
+
+// ── App ──────────────────────────────────────────────────────────────────────
+
+function App() {
+  const [batIdx, setBatIdx] = useState(0);
+  const [batCount, setBatCount] = useState(1);
+  const [lendIdx, setLendIdx] = useState(0);
+  const [selRes, setSelRes] = useState(null);
+  const [charge, setCharge] = useState(100);
+  const [loads, setLoads] = useState([newLoad(1)]);
+  const [nid, setNid] = useState(2);
+  const [printData, setPrintData] = useState(null);
+
+  const bat = BATTERIES[batIdx];
+  const lend = LENDERS[lendIdx];
+  const lendRes = lend.reserve;
+  const isCash = lend.isCash;
+  const resLevels = isCash ? CASH_RES : BASE_RES;
+
+  const resPct = (() => {
+    if (selRes !== null) {
+      if (lendRes !== null && !isCash) return Math.max(selRes, lendRes);
+      return selRes;
+    }
+    return lendRes !== null ? lendRes : 0.20;
+  })();
+  const resPctInt = Math.round(resPct * 100);
+
+  const totalBatWh = bat.wh ? bat.wh * batCount : 0;
+  const resWh = totalBatWh * resPct;
+  const chargeWh = totalBatWh * (charge / 100);
+  const availWh = chargeWh;
+  const ready = bat.wh !== null && lend.reserve !== null;
+
+  const getWh = (l) => {
+    const opt = LOADS[l.li];
+    if (opt.w === -1) {
+      const v = parseFloat(l.volts), a = parseFloat(l.amps);
+      return (v && a) ? v*a*l.count*l.hours : 0;
+    }
+    return opt.w * l.count * l.hours;
+  };
+
+  const totalLoadWh = useMemo(() => loads.reduce((s,l)=>s+getWh(l),0), [loads]);
+  const runtime = ready && totalLoadWh>0 && availWh>0 ? availWh/totalLoadWh : null;
+
+  useEffect(() => {
+    if (!bat.wh) { setSelRes(null); setCharge(100); setLoads([newLoad(1)]); setNid(2); }
+  }, [batIdx]);
+
+  useEffect(() => {
+    setSelRes(null);
+    if (!lend.reserve) { setCharge(100); setLoads([newLoad(1)]); setNid(2); }
+  }, [lendIdx]);
+
+  useEffect(() => {
+    if (charge < resPctInt) setCharge(resPctInt);
+  }, [resPctInt]);
+
+  const addLoad = () => { setLoads([...loads, newLoad(nid)]); setNid(nid+1); };
+  const remLoad = (id) => setLoads(loads.filter(l=>l.id!==id));
+  const updLoad = (id, f, v) => setLoads(loads.map(l=>l.id===id?{...l,[f]:v}:l));
+
+  const handleDownload = () => {
+    const rows = loads.map(l => {
+      const opt = LOADS[l.li];
+      const isM = opt.w === -1;
+      const name = isM ? (l.label||"Manual Entry")+" ("+l.volts+"V × "+l.amps+"A)" : opt.name;
+      return { name, count:l.count, hours:l.hours, wh:getWh(l) };
+    });
+    const data = {
+      batName: bat.name, batCount, lendName: lend.name,
+      resPct: resPctInt, resWh, chargePct: charge, chargeWh,
+      availWh, totalBatWh, totalLoadWh, runtime,
+      rows,
+      date: new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"}),
+    };
+    setPrintData(data);
+    // Open a new window with just the print summary for reliable PDF saving
+    setTimeout(() => {
+      const win = window.open('', '_blank');
+      if (!win) { window.print(); return; }
+      const el = document.querySelector('.only-print');
+      win.document.write('<html><head><title>Victory Energy Battery Summary</title><style>body{font-family:Segoe UI,sans-serif;color:#1a1a1a;padding:40px;max-width:750px;margin:0 auto}.ps-header{background:#1a1a1a;color:white;padding:20px 28px;display:flex;justify-content:space-between;align-items:center;border-radius:10px 10px 0 0}.ps-gold-bar{height:5px;background:linear-gradient(90deg,#2a5cb8,#6b9de8,#2a5cb8);margin-bottom:24px}.ps-result{background:#1a1a1a;color:white;border-radius:10px;padding:20px 24px;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}.ps-section-title{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#888;margin-bottom:10px;border-bottom:1px solid #eee;padding-bottom:6px}.ps-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0f0;font-size:12px}.ps-grid-hdr{font-weight:700;font-size:11px;color:#888;text-transform:uppercase}.ps-footer{margin-top:32px;font-size:10px;color:#aaa;text-align:center;border-top:1px solid #eee;padding-top:12px}.ps-badge{background:#2a5cb8;color:#ffffff;padding:3px 10px;border-radius:5px;font-size:11px;font-weight:700}</style></head><body>');
+      win.document.write(el ? el.innerHTML : '<p>No data</p>');
+      win.document.write('</body></html>');
+      win.document.close();
+      win.focus();
+      setTimeout(() => { win.print(); }, 300);
+    }, 300);
+  };
+
+  const sc = () => {
+    if (!ready||totalLoadWh===0) return MU;
+    if (!runtime) return RD;
+    if (runtime>=8) return GR;
+    if (runtime>=4) return G;
+    if (runtime>=2) return AM;
+    return RD;
+  };
+
+  const sfill = 100-resPctInt > 0 ? ((charge-resPctInt)/(100-resPctInt))*100 : 100;
+  const sbg = ready ? `linear-gradient(to right,${G} 0%,${G} ${sfill}%,#ddd ${sfill}%,#ddd 100%)` : "#ddd";
+
+  const card = { background:WH, border:"1px solid "+BD, borderRadius:14, padding:"18px 20px", boxShadow:"0 1px 4px rgba(0,0,0,0.06)" };
+  const lbl = { fontSize:10, fontWeight:800, letterSpacing:"1px", textTransform:"uppercase", color:MU, marginBottom:10, display:"block" };
+  const sel = { padding:"8px 10px", fontSize:14, width:"100%", cursor:"pointer" };
+  const inp = { padding:"5px 8px", fontSize:13 };
+
+  return (
+    <div>
+      {/* ── App UI (hidden on print) ── */}
+      <div className="no-print" style={{ minHeight:"100vh", background:LT }}>
+
+        {/* Header */}
+        <div style={{ background:DK, borderBottom:"4px solid "+G, padding:"18px 32px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:14 }}>
+            <div style={{ width:40, height:40, background:G, borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", fontSize:20 }}>⚡</div>
+            <div>
+              <div style={{ fontWeight:800, fontSize:18, color:WH }}>Battery Loads Calculator</div>
+              <div style={{ fontSize:12, color:G, marginTop:1 }}>Victory Energy · Point of Sale Tool</div>
+            </div>
+          </div>
+          <div style={{ fontSize:11, color:"#666" }}>v2.0</div>
+        </div>
+
+        <div style={{ maxWidth:880, margin:"0 auto", padding:"28px 20px", display:"flex", flexDirection:"column", gap:18 }}>
+
+          {/* Row 1 */}
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:16 }}>
+            <div style={card}>
+              <span style={lbl}>Battery Type</span>
+              <select value={batIdx} onChange={e=>setBatIdx(+e.target.value)} style={sel}>
+                {BATTERIES.map((b,i)=><option key={i} value={i}>{b.name}</option>)}
+              </select>
+              <div style={{ fontSize:12, color:MU, marginTop:8 }}>
+                {bat.wh ? <span>Usable: <strong style={{color:DK}}>{fmtWh(bat.wh)}</strong> per unit</span> : <span style={{color:"#ccc"}}>Select a battery above</span>}
+              </div>
+            </div>
+            <div style={card}>
+              <span style={lbl}>Number of Batteries</span>
+              <div style={{ display:"flex", alignItems:"center", gap:12, marginTop:4 }}>
+                <button onClick={()=>setBatCount(Math.max(1,batCount-1))} style={{ background:LT, border:"1.5px solid "+BD, color:DK, borderRadius:8, width:36, height:36, fontSize:22, cursor:"pointer", fontWeight:700 }}>−</button>
+                <span style={{ fontSize:32, fontWeight:800, minWidth:36, textAlign:"center", color:G }}>{batCount}</span>
+                <button onClick={()=>setBatCount(batCount+1)} style={{ background:LT, border:"1.5px solid "+BD, color:DK, borderRadius:8, width:36, height:36, fontSize:22, cursor:"pointer", fontWeight:700 }}>+</button>
+              </div>
+              <div style={{ fontSize:12, color:MU, marginTop:8 }}>
+                {bat.wh ? <span>Total: <strong style={{color:DK}}>{fmtWh(totalBatWh)}</strong></span> : <span style={{color:"#ccc"}}>—</span>}
+              </div>
+            </div>
+            <div style={card}>
+              <span style={lbl}>Lender / Program</span>
+              <select value={lendIdx} onChange={e=>setLendIdx(+e.target.value)} style={sel}>
+                {LENDERS.map((l,i)=><option key={i} value={i}>{l.name}</option>)}
+              </select>
+              <div style={{ fontSize:12, color:MU, marginTop:8 }}>
+                {lend.reserve!==null ? <span>Min. reserve: <strong style={{color:G}}>{Math.round(lend.reserve*100)}%</strong>{isCash&&" (flexible)"}</span> : <span style={{color:"#ccc"}}>Select a lender above</span>}
+              </div>
+            </div>
+          </div>
+
+          {/* Reserve */}
+          <div style={card}>
+            <span style={lbl}>Backup Reserve Level</span>
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+              {resLevels.map(r=>{
+                const ri = Math.round(r*100);
+                const below = !isCash && lendRes!==null && r<lendRes;
+                const isMin = !isCash && lendRes!==null && r===lendRes;
+                const active = Math.abs(resPct-r)<0.001;
+                return (
+                  <button key={r} disabled={below} onClick={()=>setSelRes(r)} style={{
+                    padding:"8px 18px", borderRadius:8,
+                    border: active?"2px solid "+G:"2px solid "+BD,
+                    background: active?G:(below?"#eef2fb":LT),
+                    color: active?WH:(below?"#ccc":DK),
+                    fontWeight:active?800:500, fontSize:14,
+                    cursor:below?"not-allowed":"pointer",
+                    position:"relative", opacity:below?0.5:1, transition:"all 0.12s",
+                  }}>
+                    {ri}%
+                    {isMin && <span style={{ position:"absolute", top:-9, right:-4, fontSize:9, background:RD, color:WH, borderRadius:4, padding:"1px 5px", fontWeight:700 }}>MIN</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <div style={{ fontSize:12, color:MU, marginTop:10 }}>
+              {ready ? <span>Reserve floor: <strong style={{color:DK}}>{fmtWh(resWh)}</strong> — battery will not drain below this during normal daily use</span> : <span style={{color:"#ccc"}}>Select battery and lender to see reserve</span>}
+            </div>
+          </div>
+
+          {/* Slider */}
+          <div style={card}>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:18 }}>
+              <div>
+                <span style={lbl}>Battery Charge at Time of Outage</span>
+                <div style={{ fontSize:12, color:MU }}>Simulate how charged the battery is when the outage occurs</div>
+              </div>
+              <div style={{ textAlign:"right" }}>
+                <div style={{ fontSize:36, fontWeight:900, color:G, lineHeight:1 }}>{charge}%</div>
+                <div style={{ fontSize:11, color:MU, marginTop:2 }}>{bat.wh?fmtWh(chargeWh):"—"}</div>
+              </div>
+            </div>
+            <input type="range" min={resPctInt} max={100} step={1} value={charge} disabled={!ready}
+              onChange={e=>setCharge(+e.target.value)} style={{ background:sbg, marginBottom:10 }} />
+            <div style={{ display:"flex", gap:20, flexWrap:"wrap" }}>
+              <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                <div style={{ width:14, height:10, borderRadius:3, background:G }}></div>
+                <span style={{ fontSize:11, color:MU }}>Available for backup {ready?"("+fmtWh(availWh)+")":""}</span>
+              </div>
+              <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                <div style={{ width:14, height:10, borderRadius:3, background:"#ddd" }}></div>
+                <span style={{ fontSize:11, color:MU }}>Uncharged capacity</span>
+              </div>
+            </div>
+            <div style={{ fontSize:11, color:MU, marginTop:8 }}>Slider minimum locked to reserve floor ({resPctInt}%)</div>
+          </div>
+
+          {/* Loads */}
+          <div style={card}>
+            <span style={lbl}>Backup Loads</span>
+            <table style={{ width:"100%", borderCollapse:"collapse" }}>
+              <thead>
+                <tr style={{ color:MU, fontSize:11, textTransform:"uppercase", letterSpacing:"0.5px" }}>
+                  <th style={{ textAlign:"left", paddingBottom:8, fontWeight:700 }}>Load</th>
+                  <th style={{ textAlign:"center", paddingBottom:8, fontWeight:700, width:80 }}>Count</th>
+                  <th style={{ textAlign:"center", paddingBottom:8, fontWeight:700, width:90 }}>Hrs/Day</th>
+                  <th style={{ textAlign:"right", paddingBottom:8, fontWeight:700, width:90 }}>Daily Wh</th>
+                  <th style={{ width:32 }}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {loads.map(l=>{
+                  const opt = LOADS[l.li];
+                  const isM = opt.w===-1;
+                  const wh = getWh(l);
+                  return (
+                    <tr key={l.id} style={{ borderTop:"1px solid "+BD }}>
+                      <td style={{ padding:"8px 0", verticalAlign:"top" }}>
+                        <select value={l.li} onChange={e=>updLoad(l.id,"li",+e.target.value)} style={{...sel,fontSize:13,padding:"6px 8px"}}>
+                          {LOADS.map((o,i)=><option key={i} value={i}>{o.w===-1?o.name:o.name+" ("+o.w+"W)"}</option>)}
+                        </select>
+                        {isM && <ManualEntry load={l} upd={(f,v)=>updLoad(l.id,f,v)} />}
+                      </td>
+                      <td style={{ textAlign:"center", padding:"8px 4px", verticalAlign:"top" }}>
+                        <input type="number" min={1} value={l.count} onChange={e=>updLoad(l.id,"count",Math.max(1,+e.target.value))} style={{...inp,width:54,textAlign:"center"}} />
+                      </td>
+                      <td style={{ textAlign:"center", padding:"8px 4px", verticalAlign:"top" }}>
+                        <input type="number" min={0.1} step={0.25} value={l.hours} onChange={e=>updLoad(l.id,"hours",Math.max(0.1,+e.target.value))} style={{...inp,width:62,textAlign:"center"}} />
+                      </td>
+                      <td style={{ textAlign:"right", padding:"8px 0", fontSize:13, color:wh>0?DK:MU, fontWeight:wh>0?600:400, verticalAlign:"top" }}>
+                        {wh>0?fmtWh(wh):"—"}
+                      </td>
+                      <td style={{ textAlign:"right", paddingLeft:6, verticalAlign:"top" }}>
+                        {loads.length>1 && <button onClick={()=>remLoad(l.id)} style={{ background:"none", border:"none", color:"#ccc", cursor:"pointer", fontSize:18, fontWeight:700 }}>×</button>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginTop:12, paddingTop:12, borderTop:"1px solid "+BD }}>
+              <button onClick={addLoad} style={{ background:G, border:"none", color:DK, borderRadius:8, padding:"7px 18px", fontSize:13, fontWeight:700, cursor:"pointer" }}>+ Add Load</button>
+              <div style={{ fontSize:13, color:MU }}>Total Load: <strong style={{color:DK}}>{fmtWh(totalLoadWh)}</strong></div>
+            </div>
+          </div>
+
+          {/* Result */}
+          <div style={{ background:DK, border:"2px solid "+sc(), borderRadius:16, padding:"28px 32px", display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:20, boxShadow:"0 0 32px "+sc()+"33" }}>
+            <div>
+              <div style={{ fontSize:11, color:MU, fontWeight:700, letterSpacing:"1px", textTransform:"uppercase" }}>Estimated Backup Runtime</div>
+              <div style={{ fontSize:56, fontWeight:900, color:sc(), lineHeight:1.05, marginTop:6 }}>
+                {!ready?<span style={{fontSize:24,color:"#555"}}>Select battery &amp; lender</span>
+                  :totalLoadWh===0?<span style={{fontSize:24,color:"#555"}}>Add loads above</span>
+                  :!runtime?<span style={{fontSize:24,color:RD}}>No charge available</span>
+                  :fmt(runtime)+" hrs"}
+              </div>
+              {ready&&runtime&&<div style={{ fontSize:12, color:MU, marginTop:8, lineHeight:1.6 }}>{batCount}× {bat.name}<br/>{charge}% charge at outage · {resPctInt}% reserve floor</div>}
+            </div>
+            <div style={{ minWidth:220 }}>
+              <div style={{ fontSize:11, color:MU, fontWeight:700, letterSpacing:"0.8px", textTransform:"uppercase", marginBottom:10 }}>Summary</div>
+              {[
+                ["Total Usable Capacity", bat.wh?fmtWh(totalBatWh):"—"],
+                ["Charge at Outage", bat.wh?fmtWh(chargeWh)+" ("+charge+"%)":"—"],
+                ["Reserve Floor", ready?fmtWh(resWh)+" ("+resPctInt+"%)":"—"],
+                ["Available for Backup", ready?fmtWh(availWh):"—", true],
+                ["Total Load", fmtWh(totalLoadWh)],
+              ].map(([l,v,hi])=>(
+                <div key={l} style={{ display:"flex", justifyContent:"space-between", gap:16, marginBottom:6, borderBottom:"1px solid #2a2a2a", paddingBottom:6 }}>
+                  <span style={{ fontSize:12, color:MU }}>{l}</span>
+                  <span style={{ fontSize:12, fontWeight:hi?800:500, color:hi?G:WH }}>{v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Download Button */}
+          {ready && runtime && (
+            <div style={{ display:"flex", justifyContent:"center", paddingBottom:8 }}>
+              <button onClick={handleDownload} style={{
+                background:G, border:"none", color:DK, borderRadius:10,
+                padding:"12px 32px", fontSize:15, fontWeight:800, cursor:"pointer",
+                display:"flex", alignItems:"center", gap:10,
+                boxShadow:"0 4px 16px rgba(232,184,75,0.35)"
+              }}>⬇ Download PDF Summary</button>
+            </div>
+          )}
+
+          <div style={{ fontSize:11, color:"#aaa", textAlign:"center", paddingBottom:20 }}>
+            For sales use only · Runtime estimates approximate based on average running watts · Actual performance may vary
+          </div>
+        </div>
+      </div>
+
+      {/* ── Print Summary (visible only on print) ── */}
+      <PrintSummary data={printData} />
+    </div>
+  );
+}
+
+ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>
