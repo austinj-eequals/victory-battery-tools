@@ -155,12 +155,15 @@
     padding: 12px 14px;
   }
   .battery-card h3 {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--green-mid);
     border-bottom: 1px solid var(--border);
     padding-bottom: 6px;
     margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .battery-spec {
     display: flex;
@@ -395,7 +398,7 @@
 
           <!-- Tesla -->
           <div class="battery-card">
-            <h3>Tesla Powerwall · 13.5 kWh</h3>
+            <h3><a href="https://www.tesla.com/powerwall" target="_blank" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;">Tesla Powerwall · 13.5 kWh</a></h3>
             <div class="battery-tiers">
               <div class="tier"><span class="tier-badge">1 Battery</span><span>Supports most loads in a typical 200A panel (up to 60A breakers). Near whole-home backup, excluding large motors, central HVAC, or on-demand water heaters.</span></div>
               <div class="tier"><span class="tier-badge">2 Batteries</span><span>Full panel backup for most homes. Can handle electric water heaters, central AC, and EV chargers depending on total demand.</span></div>
@@ -404,7 +407,7 @@
 
           <!-- SolarEdge -->
           <div class="battery-card">
-            <h3>SolarEdge Home Battery · 10 kWh</h3>
+            <h3><a href="https://www.solaredge.com/us/products/residential/storage-and-backup/solaredge-home-battery" target="_blank" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;">SolarEdge Home Battery · 10 kWh</a></h3>
             <div class="battery-tiers">
               <div class="tier"><span class="tier-badge">1 Battery</span><span>~5–8 single-pole 120V circuits, up to 20A. Ideal for essential loads: lights, Wi-Fi, refrigerator, outlets.</span></div>
               <div class="tier"><span class="tier-badge">2 Batteries</span><span>~16–20 circuits up to 40A. Adds kitchen appliances, dryers, garage doors, some HVAC.</span></div>
@@ -413,9 +416,29 @@
             </div>
           </div>
 
+          <!-- Enphase 5P -->
+          <div class="battery-card">
+            <h3><a href="https://enphase.com/store/storage/gen3/iq-battery-5p" target="_blank" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;">Enphase IQ 5P · 5.0 kWh</a></h3>
+            <div class="battery-tiers">
+              <div class="tier"><span class="tier-badge">1 Battery</span><span>Essential loads only — lights, Wi-Fi, refrigerator, and a few outlets. Best paired with multiple units for greater coverage.</span></div>
+              <div class="tier"><span class="tier-badge">2 Batteries</span><span>Expands to cover standard receptacles and small appliances. Suitable for partial home backup of critical circuits.</span></div>
+              <div class="tier"><span class="tier-badge">3+ Batteries</span><span>Multiple units stack to increase capacity. Modular design allows flexible expansion based on backup needs.</span></div>
+            </div>
+          </div>
+
+          <!-- Enphase 10C -->
+          <div class="battery-card">
+            <h3><a href="https://enphase.com/store/storage/gen4/iq-battery-10c" target="_blank" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;">Enphase IQ 10C · 10.0 kWh</a></h3>
+            <div class="battery-tiers">
+              <div class="tier"><span class="tier-badge">1 Battery</span><span>~5–8 single-pole 120V circuits up to 20A. Covers essential loads including lights, refrigerator, Wi-Fi, and standard outlets.</span></div>
+              <div class="tier"><span class="tier-badge">2 Batteries</span><span>~16–20 circuits up to 40A. Adds kitchen appliances, dryers, garage doors, and some HVAC systems.</span></div>
+              <div class="tier"><span class="tier-badge">3+ Batteries</span><span>Near whole-home backup. LFP chemistry provides inherent stability and long cycle life with no active cooling required.</span></div>
+            </div>
+          </div>
+
         </div>
         <div class="warning-box">
-          <strong>⚠️ Large Motor Warning (SolarEdge ≤3 batteries):</strong> Avoid backing up loads with large motors — A/C units, furnace/blower, well pumps over 20A, etc. These have huge startup power demands that will drain the battery too quickly and may cause premature shutdown.
+          <strong>⚠️ Large Motor Warning:</strong> Avoid backing up loads with large motors — A/C units, furnace/blower, well pumps over 20A, etc. These have huge startup power demands that will drain the battery too quickly and may cause premature shutdown. This applies to SolarEdge systems with ≤3 batteries, Enphase IQ 10C systems with ≤2 batteries, and Enphase IQ 5P systems regardless of quantity — the 5P is not recommended for large motor loads.
         </div>
       </div>
     </div>
